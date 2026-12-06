@@ -89,7 +89,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 </div>
 
 <script>
-/* ============ CONFIGURAÇÃO PADRÃO (Caso não receba do Wix) ============ */
+/* ============ CONFIGURAÇÃO PADRÃO (Fallback caso não venha do Wix) ============ */
 let VIDEOS = [
   { id:"video1_happy", cat:"happy", src:"https://video.wixstatic.com/video/ab8d75_619a2dc8ff114dd484c9d94b3fddbbea/720p/mp4/file.mp4" },
   { id:"video2_math",  cat:"math",  src:"https://video.wixstatic.com/video/ab8d75_05b6e9e70b584ae5b63b3b7ea3d6f6b7/720p/mp4/file.mp4" },
@@ -100,7 +100,7 @@ const CATEGORIAS = { math:"Matemática", happy:"Humor" };
 const EXPLORAR = 0.25;
 const PESO_MIN = 0.5, PESO_MAX = 5;
 
-// Exige autorização enviada do Wix
+// Requer liberação enviada do Wix
 const EXIGIR_LOGIN = true;
 const API = "";
 /* ==================================================== */
@@ -249,7 +249,7 @@ $('cp').onclick=copiar;
 $('cl').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')});
 
-/* ---------- escuta de mensagens do Wix ---------- */
+/* ---------- comunicação com o Wix ---------- */
 function liberar(){ok=true;$('start').innerHTML='<span>▶</span>Toque para assistir'}
 if(EXIGIR_LOGIN){
   $('start').innerHTML='Entre no site para assistir aos vídeos.';
@@ -259,7 +259,7 @@ if(EXIGIR_LOGIN){
       uid=String(d.id);
       token=d.token||'';
       pageUrl=d.pageUrl||'';
-      if(d.videos && d.videos.length > 0){
+      if(d.videos && Array.isArray(d.videos) && d.videos.length > 0){
         VIDEOS = d.videos;
       }
       if(d.v) alvo=VIDEOS.map((_,k)=>idOf(k)).indexOf(d.v);

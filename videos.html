@@ -27,7 +27,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 .hide #ctl,.hide #seekwrap{opacity:0;pointer-events:none}
 .paused .i-pause,.i-play{display:none}.paused .i-play{display:block}
 .muted .i-vol,.i-mut{display:none}.muted .i-mut{display:block}
-/* barra de progresso */
+/* barra de progresso: fica acima da faixa inferior (selo do Netlify) */
 #seekwrap{position:absolute;left:12px;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:3;transition:opacity .25s}
 #seek{width:100%;accent-color:#fff;height:18px}
 #time{font-size:12px;opacity:.9;text-shadow:0 1px 3px #000;margin-top:-2px}
@@ -89,29 +89,37 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 </div>
 
 <script>
-/* ============ CONFIGURAÇÃO PADRÃO (Fallback caso não venha do Wix) ============ */
+/* ============ CONFIGURAÇÃO — edite aqui ============ */
+// LISTA DE RESERVA: usada só se a lista automática do Wix não responder.
+// Normalmente os vídeos vêm sozinhos da pasta flix do Gerenciador de mídias do Wix.
+// id = nome interno | cat = categoria (final do nome do arquivo, depois do "_") | src = endereço
 let VIDEOS = [
   { id:"video1_happy", cat:"happy", src:"https://video.wixstatic.com/video/ab8d75_619a2dc8ff114dd484c9d94b3fddbbea/720p/mp4/file.mp4" },
-  { id:"video2_math",  cat:"math",  src:"https://video.wixstatic.com/video/ab8d75_05b6e9e70b584ae5b63b3b7ea3d6f6b7/720p/mp4/file.mp4" },
-  { id:"video3_math",  cat:"math",  src:"https://video.wixstatic.com/video/ab8d75_41a8ea9ad07a40ecb5331baa901d2657/720p/mp4/file.mp4" }
+  { id:"video2_math", cat:"math", src:"https://video.wixstatic.com/video/ab8d75_05b6e9e70b584ae5b63b3b7ea3d6f6b7/720p/mp4/file.mp4" },
+  { id:"video3_math", cat:"math", src:"https://video.wixstatic.com/video/ab8d75_41a8ea9ad07a40ecb5331baa901d2657/720p/mp4/file.mp4" },
+  { id:"olimp_math", cat:"math", src:"https://video.wixstatic.com/video/ab8d75_aeaca00b5de7436a9c8d4b4c8cddd41c/720p/mp4/file.mp4" }
 ];
+// Categorias que você define (código → nome, só para sua organização)
 const CATEGORIAS = { math:"Matemática", happy:"Humor" };
 
-const EXPLORAR = 0.25;
-const PESO_MIN = 0.5, PESO_MAX = 5;
+const EXPLORAR = 0.25;      // 25% das vezes sorteia qualquer vídeo (variedade)
+const PESO_MIN = 0.5, PESO_MAX = 5;   // limites da preferência por categoria
 
-// Requer liberação enviada do Wix
+// Login: true = só abre para cadastrados (o Wix precisa enviar o membro)
 const EXIGIR_LOGIN = true;
+
+// Contador global de views/likes: endereço da função no Netlify.
+// Vazio = contagem só neste aparelho (modo teste).
 const API = "";
 /* ==================================================== */
 
 const $=id=>document.getElementById(id), v=$('v'), stage=$('stage');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
 let pref=ls.get('mx_pref',{}), stats=ls.get('mx_stats',{}), liked=ls.get('mx_liked',{});
-let hist=[], hp=-1, hideT, uid='anon', ok=!EXIGIR_LOGIN, viewed=false, token='', pageUrl='', alvo=-1;
+let tent=0, hist=[], hp=-1, hideT, uid='anon', ok=!EXIGIR_LOGIN, viewed=false, token='', pageUrl='', alvo=-1;
 
-const idOf=i=>(VIDEOS[i]&&VIDEOS[i].id)||`video_${i}`;
-const catOf=i=>(VIDEOS[i]&&VIDEOS[i].cat?VIDEOS[i].cat:'geral').toLowerCase();
+const idOf=i=>VIDEOS[i].id;
+const catOf=i=>(VIDEOS[i].cat||'geral').toLowerCase();
 const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 
@@ -158,12 +166,11 @@ function prev(){
   if(v.currentTime>3){v.currentTime=0;return}
   if(hp>0){skipCheck();hp--;load(hist[hp])}
 }
-function skipCheck(){
+function skipCheck(){ // pulou cedo = não gostou dessa categoria
   const i=hist[hp];if(i!==undefined&&v.duration&&v.currentTime/v.duration<0.25&&!v.ended)aprende(i,-1);
 }
 function load(i){
-  if(!VIDEOS[i]) return;
-  viewed=false;const u=VIDEOS[i].src;v.src=(token&&!/^https?:/i.test(u))?u+'?t='+encodeURIComponent(token):u;$('msg').style.display='none';
+  viewed=false;tent=0;v.src=VIDEOS[i].src;$('msg').style.display='none';
   paint();busca(i);v.play().catch(()=>{});
 }
 function toggle(){v.paused?v.play():v.pause()}
@@ -175,6 +182,8 @@ v.addEventListener('pause',()=>{stage.classList.add('paused');show()});
 v.addEventListener('ended',()=>{aprende(hist[hp],1);next()});
 let falhas=0;
 v.addEventListener('error',()=>{
+  const atual=v.currentSrc||'';
+  if(/\/(720p|480p)\//.test(atual)&&tent<2){tent++;v.src=atual.replace(/\/(720p|480p)\//,tent===1?'/480p/':'/360p/');v.play().catch(()=>{});return}
   if(EXIGIR_LOGIN&&!/^https?:/i.test(VIDEOS[hist[hp]]?.src||''))try{window.parent.postMessage({type:'renovar'},'*')}catch(e){}
   const c=v.error?v.error.code:0;falhas++;
   $('msg').innerHTML='Não consegui carregar este vídeo.<br><small>(erro '+c+(falhas>VIDEOS.length*2?' — parei de tentar':'')+')</small>';
@@ -226,7 +235,7 @@ document.addEventListener('keydown',e=>{
   show();
 });
 
-/* ---------- compartilhar ---------- */
+/* ---------- compartilhar (o link leva à página do site; quem abrir precisa logar) ---------- */
 function aviso(t,ms){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms||2500)}
 function copiar(){
   const el=$('lnk');el.focus();el.select();el.setSelectionRange(0,9999);
@@ -250,23 +259,40 @@ $('cl').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')});
 
 /* ---------- comunicação com o Wix ---------- */
+let pronto=false,tentativas=0;
 function liberar(){ok=true;$('start').innerHTML='<span>▶</span>Toque para assistir'}
+function origemOk(e){
+  if(e.source===window.parent)return true;
+  try{return /(^|\.)(mathrix\.com\.br|wix\.com|wixsite\.com|filesusr\.com)$/.test(new URL(e.origin).hostname)}catch(_){return false}
+}
+async function carregaLista(base){ // lista automática: todos os vídeos da pasta flix do Wix
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch(base+'/_functions/videos',{cache:'no-store',signal:ctl.signal});clearTimeout(t);
+    const d=await r.json();
+    const l=(d&&Array.isArray(d.videos)?d.videos:[]).filter(x=>x&&x.id&&x.src);
+    if(l.length)VIDEOS=l;
+  }catch(e){}
+}
 if(EXIGIR_LOGIN){
-  $('start').innerHTML='Entre no site para assistir aos vídeos.';
-  window.addEventListener('message',e=>{
+  $('start').innerHTML='Conectando ao site…';
+  window.addEventListener('message',async e=>{
+    if(!origemOk(e))return;
     const d=e.data||{};
-    if(d.type==='membro' && d.id){
-      uid=String(d.id);
-      token=d.token||'';
-      pageUrl=d.pageUrl||'';
-      if(d.videos && Array.isArray(d.videos) && d.videos.length > 0){
-        VIDEOS = d.videos;
-      }
-      if(d.v) alvo=VIDEOS.map((_,k)=>idOf(k)).indexOf(d.v);
-      liberar();
-    }
+    if(d.type!=='membro'||!d.id||pronto)return;
+    pronto=true;uid=String(d.id);token=d.token||'';pageUrl=d.pageUrl||'';
+    let base='https://www.mathrix.com.br';try{base=new URL(pageUrl).origin}catch(_){}
+    await carregaLista(base);
+    if(d.v){const k=VIDEOS.findIndex(x=>x.id===d.v);if(k>=0)alvo=k}
+    liberar();
   });
-  try{window.parent.postMessage({type:'pronto'},'*')}catch(e){}
+  const ping=()=>{ // pede a liberação ao Wix até ele responder (evita perder a mensagem)
+    if(pronto)return;tentativas++;
+    try{window.parent.postMessage({type:'pronto'},'*')}catch(e){}
+    if(tentativas===6)$('start').innerHTML='Entre no site para assistir aos vídeos.<br><small>Se já estiver logado, atualize a página (Ctrl+F5).</small>';
+    if(tentativas<40)setTimeout(ping,1500);
+  };
+  ping();
 }
 $('start').onclick=()=>{if(!ok)return;$('start').remove();window.focus();next()};
 </script>

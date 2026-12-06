@@ -27,7 +27,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 .hide #ctl,.hide #seekwrap{opacity:0;pointer-events:none}
 .paused .i-pause,.i-play{display:none}.paused .i-play{display:block}
 .muted .i-vol,.i-mut{display:none}.muted .i-mut{display:block}
-/* barra de progresso: fica acima da faixa inferior (selo do Netlify) */
+/* barra de progresso */
 #seekwrap{position:absolute;left:12px;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:3;transition:opacity .25s}
 #seek{width:100%;accent-color:#fff;height:18px}
 #time{font-size:12px;opacity:.9;text-shadow:0 1px 3px #000;margin-top:-2px}
@@ -89,9 +89,8 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 </div>
 
 <script>
-/* ============ CONFIGURAÇÃO — edite aqui ============ */
-// Vídeos hospedados no Gerenciador de mídias do Wix.
-const VIDEOS = [
+/* ============ CONFIGURAÇÃO PADRÃO (Caso não receba do Wix) ============ */
+let VIDEOS = [
   { id:"video1_happy", cat:"happy", src:"https://video.wixstatic.com/video/ab8d75_619a2dc8ff114dd484c9d94b3fddbbea/720p/mp4/file.mp4" },
   { id:"video2_math",  cat:"math",  src:"https://video.wixstatic.com/video/ab8d75_05b6e9e70b584ae5b63b3b7ea3d6f6b7/720p/mp4/file.mp4" },
   { id:"video3_math",  cat:"math",  src:"https://video.wixstatic.com/video/ab8d75_41a8ea9ad07a40ecb5331baa901d2657/720p/mp4/file.mp4" }
@@ -101,19 +100,8 @@ const CATEGORIAS = { math:"Matemática", happy:"Humor" };
 const EXPLORAR = 0.25;
 const PESO_MIN = 0.5, PESO_MAX = 5;
 
-// Login: true exige login do membro do Wix
+// Exige autorização enviada do Wix
 const EXIGIR_LOGIN = true;
-
-// Domínios autorizados a comunicar via postMessage com este iFrame
-const ORIGENS_PERMITIDAS = [
-  "https://www.mathrix.com.br",
-  "https://mathrix.com.br",
-  "https://editor.wix.com",
-  "https://create.wix.com",
-  "https://user-app-files.wixsite.com"
-];
-
-// Contador global de views/likes
 const API = "";
 /* ==================================================== */
 
@@ -122,8 +110,8 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 let pref=ls.get('mx_pref',{}), stats=ls.get('mx_stats',{}), liked=ls.get('mx_liked',{});
 let hist=[], hp=-1, hideT, uid='anon', ok=!EXIGIR_LOGIN, viewed=false, token='', pageUrl='', alvo=-1;
 
-const idOf=i=>VIDEOS[i].id;
-const catOf=i=>(VIDEOS[i].cat||'geral').toLowerCase();
+const idOf=i=>(VIDEOS[i]&&VIDEOS[i].id)||`video_${i}`;
+const catOf=i=>(VIDEOS[i]&&VIDEOS[i].cat?VIDEOS[i].cat:'geral').toLowerCase();
 const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 
@@ -174,6 +162,7 @@ function skipCheck(){
   const i=hist[hp];if(i!==undefined&&v.duration&&v.currentTime/v.duration<0.25&&!v.ended)aprende(i,-1);
 }
 function load(i){
+  if(!VIDEOS[i]) return;
   viewed=false;const u=VIDEOS[i].src;v.src=(token&&!/^https?:/i.test(u))?u+'?t='+encodeURIComponent(token):u;$('msg').style.display='none';
   paint();busca(i);v.play().catch(()=>{});
 }
@@ -260,14 +249,22 @@ $('cp').onclick=copiar;
 $('cl').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')});
 
-/* ---------- login (membro do Wix) e início ---------- */
+/* ---------- escuta de mensagens do Wix ---------- */
 function liberar(){ok=true;$('start').innerHTML='<span>▶</span>Toque para assistir'}
 if(EXIGIR_LOGIN){
   $('start').innerHTML='Entre no site para assistir aos vídeos.';
   window.addEventListener('message',e=>{
-    const ehOrigemValida = ORIGENS_PERMITIDAS.some(o => e.origin.startsWith(o)) || e.origin.includes("wixsite.com") || e.origin.includes("wix.com");
-    if(!ehOrigemValida)return;
-    const d=e.data||{};if(d.type==='membro'&&d.id){uid=String(d.id);token=d.token||'';pageUrl=d.pageUrl||'';if(d.v)alvo=VIDEOS.map((_,k)=>idOf(k)).indexOf(d.v);liberar()}
+    const d=e.data||{};
+    if(d.type==='membro' && d.id){
+      uid=String(d.id);
+      token=d.token||'';
+      pageUrl=d.pageUrl||'';
+      if(d.videos && d.videos.length > 0){
+        VIDEOS = d.videos;
+      }
+      if(d.v) alvo=VIDEOS.map((_,k)=>idOf(k)).indexOf(d.v);
+      liberar();
+    }
   });
   try{window.parent.postMessage({type:'pronto'},'*')}catch(e){}
 }

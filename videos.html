@@ -116,7 +116,7 @@ const API = "";
 const $=id=>document.getElementById(id), v=$('v'), stage=$('stage');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
 let pref=ls.get('mx_pref',{}), stats=ls.get('mx_stats',{}), liked=ls.get('mx_liked',{});
-let tent=0, hist=[], hp=-1, hideT, uid='anon', ok=!EXIGIR_LOGIN, viewed=false, token='', pageUrl='', alvo=-1;
+let prox=-1, iniciado=false, tent=0, hist=[], hp=-1, hideT, uid='anon', ok=!EXIGIR_LOGIN, viewed=false, token='', pageUrl='', alvo=-1;
 
 const idOf=i=>VIDEOS[i].id;
 const catOf=i=>(VIDEOS[i].cat||'geral').toLowerCase();
@@ -159,7 +159,7 @@ $('like').onclick=()=>{
 /* ---------- reprodução ---------- */
 function next(){
   skipCheck();
-  if(hp<hist.length-1)hp++;else{hist.push(hist.length===0&&alvo>=0?alvo:sorteia());hp=hist.length-1}
+  if(hp<hist.length-1)hp++;else{hist.push(hist.length===0&&alvo>=0?alvo:(prox>=0?prox:sorteia()));prox=-1;hp=hist.length-1}
   load(hist[hp]);
 }
 function prev(){
@@ -189,6 +189,10 @@ v.addEventListener('error',()=>{
   $('msg').innerHTML='Não consegui carregar este vídeo.<br><small>(erro '+c+(falhas>VIDEOS.length*2?' — parei de tentar':'')+')</small>';
   $('msg').style.display='flex';
   if(falhas<=VIDEOS.length*2)setTimeout(next,1500);
+});
+const pre=document.createElement('video');pre.preload='auto';pre.muted=true;
+v.addEventListener('canplaythrough',()=>{ // com o vídeo atual carregado, já adianta o próximo
+  if(prox<0&&hp===hist.length-1&&VIDEOS.length>1){prox=sorteia();pre.src=VIDEOS[prox].src}
 });
 v.addEventListener('playing',()=>{falhas=0;$('msg').style.display='none'});
 v.addEventListener('timeupdate',()=>{
@@ -265,13 +269,19 @@ function origemOk(e){
   if(e.source===window.parent)return true;
   try{return /(^|\.)(mathrix\.com\.br|wix\.com|wixsite\.com|filesusr\.com)$/.test(new URL(e.origin).hostname)}catch(_){return false}
 }
+// lista usada na visita anterior: o player já abre com ela, sem esperar
+const guardada=ls.get('mx_lista',null);
+if(Array.isArray(guardada)&&guardada.length&&guardada.every(x=>x&&x.id&&x.src))VIDEOS=guardada;
 async function carregaLista(base){ // lista automática: todos os vídeos da pasta flix do Wix
   try{
     const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);
     const r=await fetch(base+'/_functions/videos',{cache:'no-store',signal:ctl.signal});clearTimeout(t);
     const d=await r.json();
     const l=(d&&Array.isArray(d.videos)?d.videos:[]).filter(x=>x&&x.id&&x.src);
-    if(l.length)VIDEOS=l;
+    if(!l.length)return;
+    ls.set('mx_lista',l);
+    if(!iniciado){VIDEOS=l}                                   // ainda não começou: usa a lista nova
+    else{l.forEach(x=>{if(!VIDEOS.some(y=>y.id===x.id))VIDEOS.push(x)})}  // já começou: só acrescenta os novos
   }catch(e){}
 }
 if(EXIGIR_LOGIN){
@@ -282,19 +292,20 @@ if(EXIGIR_LOGIN){
     if(d.type!=='membro'||!d.id||pronto)return;
     pronto=true;uid=String(d.id);token=d.token||'';pageUrl=d.pageUrl||'';
     let base='https://www.mathrix.com.br';try{base=new URL(pageUrl).origin}catch(_){}
-    await carregaLista(base);
+    const falta=d.v&&VIDEOS.findIndex(x=>x.id===d.v)<0;       // link de vídeo que ainda não está na lista guardada
+    if(falta)await carregaLista(base);else carregaLista(base);   // senão, atualiza em segundo plano
     if(d.v){const k=VIDEOS.findIndex(x=>x.id===d.v);if(k>=0)alvo=k}
     liberar();
   });
-  const ping=()=>{ // pede a liberação ao Wix até ele responder (evita perder a mensagem)
+  const ping=()=>{ // pede a liberação ao Wix até ele responder
     if(pronto)return;tentativas++;
     try{window.parent.postMessage({type:'pronto'},'*')}catch(e){}
-    if(tentativas===6)$('start').innerHTML='Entre no site para assistir aos vídeos.<br><small>Se já estiver logado, atualize a página (Ctrl+F5).</small>';
-    if(tentativas<40)setTimeout(ping,1500);
+    if(tentativas===8)$('start').innerHTML='Entre no site para assistir aos vídeos.<br><small>Se já estiver logado, atualize a página (Ctrl+F5).</small>';
+    if(tentativas<60)setTimeout(ping,tentativas<4?300:1500);
   };
   ping();
 }
-$('start').onclick=()=>{if(!ok)return;$('start').remove();window.focus();next()};
+$('start').onclick=()=>{if(!ok)return;iniciado=true;$('start').remove();window.focus();next()};
 </script>
 </body>
 </html>

@@ -1,0 +1,6 @@
+# Só o site mathrix.com.br pode exibir o player dentro de uma página
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self' https://www.mathrix.com.br https://mathrix.com.br"
+    X-Content-Type-Options = "nosniff"

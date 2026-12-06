@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vídeos</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+#app{height:100%;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;height:100%;width:min(100%,calc(100dvh*9/16));background:#000;overflow:hidden;touch-action:pan-x}
+#stage:fullscreen{width:100%}
+video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.ov{position:absolute;left:0;right:0;transition:opacity .25s;pointer-events:none}
+.hide .ov,.hide #bar{opacity:0;pointer-events:none}
+#views{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;display:flex;align-items:center;gap:6px;font-size:14px;text-shadow:0 1px 3px #000;z-index:3}
+#like{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 140px);z-index:3;background:none;border:0;color:#fff;text-align:center;cursor:pointer;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000}
+#share{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 205px);z-index:3;background:none;border:0;color:#fff;text-align:center;cursor:pointer;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000}
+#share svg{display:block;margin:0 auto 2px;filter:drop-shadow(0 1px 3px #000)}
+#toast{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 130px);z-index:6;background:#000c;border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;word-break:break-all;user-select:text;display:none}
+#like svg{display:block;margin:0 auto 2px;fill:none;stroke:#fff;stroke-width:2;filter:drop-shadow(0 1px 3px #000)}
+#like.on svg{fill:#ff3b5c;stroke:#ff3b5c}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:30px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:linear-gradient(transparent,#000b);transition:opacity .25s}
+#seek{width:100%;accent-color:#fff;height:18px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.row button{background:none;border:0;color:#fff;font-size:22px;min-width:44px;height:44px;border-radius:50%;cursor:pointer}
+.row button:active{background:#fff3}
+#pp{font-size:28px}
+#time{font-size:12px;opacity:.85;text-align:center;margin-top:-2px}
+#flash{top:45%;text-align:center;font-size:64px;opacity:0}
+#flash.on{animation:f .5s}
+@keyframes f{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.3)}}
+#start{position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;z-index:5;font-size:18px;text-align:center;padding:20px}
+#start span{font-size:72px}
+#msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:4}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage">
+  <video id="v" playsinline preload="auto" controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>
+  <div id="views"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg><b id="nv">0</b></div>
+  <button id="like" aria-label="Curtir"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="nl">0</span></button>
+  <button id="share" aria-label="Compartilhar"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Enviar</span></button>
+  <div id="toast"></div>
+  <div class="ov" id="flash">▶</div>
+  <div id="bar">
+   <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Progresso">
+   <div id="time">0:00 / 0:00</div>
+   <div class="row">
+    <button id="prev" title="Vídeo anterior">⏮</button>
+    <button id="back" title="Voltar 10s">⟲10</button>
+    <button id="pp" title="Pausar/Reproduzir">⏸</button>
+    <button id="fwd" title="Avançar 10s">10⟳</button>
+    <button id="next" title="Próximo vídeo">⏭</button>
+    <button id="mute" title="Som">🔊</button>
+    <button id="fs" title="Tela cheia"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+   </div>
+  </div>
+  <div id="msg">Não consegui carregar este vídeo.<br>Passando para o próximo…</div>
+  <div id="start"><span>▶</span>Toque para assistir</div>
+ </div>
+</div>
+
+<script>
+/* ============ CONFIGURAÇÃO — edite aqui ============ */
+// Vídeos: o código de categoria é o final do nome do arquivo, depois do "_"
+// Ex.: aula-fracoes_math.mp4  |  piada-01_happy.mp4  |  sem código = "geral"
+const VIDEOS = [
+  "videos/video1_happy.mp4",
+  "videos/video2_math.mp4",
+  "videos/video3_math.mp4"
+];
+// Categorias que você define (código → nome, só para sua organização)
+const CATEGORIAS = { math:"Matemática", happy:"Humor" };
+
+const EXPLORAR = 0.25;      // 25% das vezes sorteia qualquer vídeo (variedade)
+const PESO_MIN = 0.5, PESO_MAX = 5;   // limites da preferência por categoria
+
+// Login: true = só abre para cadastrados (o Wix precisa enviar o membro)
+const EXIGIR_LOGIN = false;
+const ORIGENS_PERMITIDAS = ["https://www.mathrix.com.br","https://mathrix.com.br"];
+
+// Contador global de views/likes: endereço da função no Netlify.
+// Vazio = contagem só neste aparelho (modo teste).
+const API = "";
+/* ==================================================== */
+
+const $=id=>document.getElementById(id), v=$('v'), stage=$('stage');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
+let pref=ls.get('mx_pref',{}), stats=ls.get('mx_stats',{}), liked=ls.get('mx_liked',{});
+let hist=[], hp=-1, hideT, uid='anon', ok=!EXIGIR_LOGIN, viewed=false, token='', pageUrl='', alvo=-1;
+
+const idOf=i=>{const s=VIDEOS[i];return (s.includes('#')?s.split('#').pop():s.split('/').pop()).replace(/\.[^.]+$/,'')};
+const catOf=i=>{const m=idOf(i).match(/_([a-z0-9]+)$/i);return m?m[1].toLowerCase():'geral'};
+const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+
+/* ---------- algoritmo de preferência ---------- */
+const peso=i=>Math.min(PESO_MAX,Math.max(PESO_MIN,1+(pref[catOf(i)]||0)));
+function aprende(i,delta){const c=catOf(i);pref[c]=Math.max(-3,Math.min(6,(pref[c]||0)+delta));ls.set('mx_pref',pref)}
+function sorteia(){
+  const n=VIDEOS.length; if(n===1)return 0;
+  const recentes=hist.slice(-Math.min(2,n-1));
+  const pool=[...Array(n).keys()].filter(i=>!recentes.includes(i));
+  if(Math.random()<EXPLORAR)return pool[Math.floor(Math.random()*pool.length)];
+  let t=pool.reduce((s,i)=>s+peso(i),0), r=Math.random()*t;
+  for(const i of pool){r-=peso(i);if(r<=0)return i}
+  return pool[pool.length-1];
+}
+
+/* ---------- views e likes ---------- */
+const st=i=>stats[idOf(i)]||(stats[idOf(i)]={views:0,likes:0});
+function paint(){const i=hist[hp];if(i===undefined)return;$('nv').textContent=fmtN(st(i).views);$('nl').textContent=fmtN(st(i).likes);$('like').classList.toggle('on',!!liked[idOf(i)])}
+async function envia(i,tipo){
+  ls.set('mx_stats',stats);
+  if(!API)return;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video:idOf(i),tipo,uid})});
+    const d=await r.json();if(d&&d.views!==undefined){stats[idOf(i)]={views:d.views,likes:d.likes};if(hist[hp]===i)paint()}}catch(e){}
+}
+async function busca(i){
+  if(!API)return;
+  try{const d=await (await fetch(API+'?video='+idOf(i))).json();if(d&&d.views!==undefined){stats[idOf(i)]={views:d.views,likes:d.likes};if(hist[hp]===i)paint()}}catch(e){}
+}
+$('like').onclick=()=>{
+  const i=hist[hp];if(i===undefined)return;const k=idOf(i);
+  if(liked[k]){delete liked[k];st(i).likes=Math.max(0,st(i).likes-1);aprende(i,-3);envia(i,'unlike')}
+  else{liked[k]=1;st(i).likes++;aprende(i,3);envia(i,'like')}
+  ls.set('mx_liked',liked);paint();
+};
+
+/* ---------- reprodução ---------- */
+function next(){
+  skipCheck();
+  if(hp<hist.length-1)hp++;else{hist.push(hist.length===0&&alvo>=0?alvo:sorteia());hp=hist.length-1}
+  load(hist[hp]);
+}
+function prev(){
+  if(v.currentTime>3){v.currentTime=0;return}
+  if(hp>0){skipCheck();hp--;load(hist[hp])}
+}
+function skipCheck(){ // pulou cedo = não gostou dessa categoria
+  const i=hist[hp];if(i!==undefined&&v.duration&&v.currentTime/v.duration<0.25&&!v.ended)aprende(i,-1);
+}
+function load(i){
+  viewed=false;v.src=VIDEOS[i]+(token?'?t='+encodeURIComponent(token):'');$('msg').style.display='none';
+  paint();busca(i);v.play().catch(()=>{});
+}
+function toggle(){v.paused?v.play():v.pause()}
+function show(){stage.classList.remove('hide');clearTimeout(hideT);if(!v.paused)hideT=setTimeout(()=>stage.classList.add('hide'),3000)}
+function flash(t){const f=$('flash');f.textContent=t;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+
+v.addEventListener('play',()=>{$('pp').textContent='⏸';show()});
+v.addEventListener('pause',()=>{$('pp').textContent='▶';show()});
+v.addEventListener('ended',()=>{aprende(hist[hp],1);next()});
+v.addEventListener('error',()=>{if(EXIGIR_LOGIN)try{window.parent.postMessage({type:'renovar'},'*')}catch(e){}$('msg').style.display='flex';setTimeout(next,1500)});
+v.addEventListener('timeupdate',()=>{
+  if(v.duration)$('seek').value=v.currentTime/v.duration*1000;
+  $('time').textContent=fmt(v.currentTime)+' / '+fmt(v.duration);
+  if(!viewed&&v.currentTime>3){viewed=true;const i=hist[hp];st(i).views++;paint();envia(i,'view')}
+});
+$('seek').addEventListener('input',e=>{if(v.duration)v.currentTime=e.target.value/1000*v.duration;show()});
+$('pp').onclick=toggle;
+$('back').onclick=()=>{v.currentTime=Math.max(0,v.currentTime-10);show()};
+$('fwd').onclick=()=>{v.currentTime=Math.min(v.duration||0,v.currentTime+10);show()};
+$('next').onclick=next;
+$('prev').onclick=prev;
+$('mute').onclick=()=>{v.muted=!v.muted;$('mute').textContent=v.muted?'🔇':'🔊'};
+$('fs').onclick=()=>{
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+  else if(stage.requestFullscreen){stage.requestFullscreen()}
+  else if(stage.webkitRequestFullscreen){stage.webkitRequestFullscreen()}
+  else if(v.webkitEnterFullscreen){v.webkitEnterFullscreen()}
+};
+v.addEventListener('click',()=>{if(stage.classList.contains('hide')){show()}else{toggle();flash(v.paused?'⏸':'▶')}});
+stage.addEventListener('mousemove',show);
+let y0=null;
+stage.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+stage.addEventListener('touchend',e=>{
+  if(y0===null)return;const d=e.changedTouches[0].clientY-y0;y0=null;
+  if(Math.abs(d)>70&&!e.target.closest('#bar,#like,#share')){d<0?next():prev()}
+});
+document.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k===' '||k==='k'){e.preventDefault();toggle()}
+  else if(k==='ArrowRight'){v.currentTime+=10}
+  else if(k==='ArrowLeft'){v.currentTime-=10}
+  else if(k==='ArrowDown'||k==='n'){next()}
+  else if(k==='ArrowUp'||k==='p'){prev()}
+  else if(k==='f'){$('fs').click()}
+  else if(k==='m'){$('mute').click()}
+  else if(k==='l'){$('like').click()}
+  show();
+});
+
+/* ---------- compartilhar (o link leva à página do site; quem abrir precisa logar) ---------- */
+function aviso(t,ms){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms||4000)}
+$('share').onclick=async()=>{
+  const i=hist[hp];if(i===undefined)return;
+  const base=pageUrl||location.href.split('?')[0].split('#')[0];
+  const link=base+(base.includes('?')?'&':'?')+'v='+idOf(i);
+  try{await navigator.share({title:'Mathrix',url:link});return}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(link);aviso('Link copiado!')}catch(e){aviso(link,9000)}
+};
+
+/* ---------- login (membro do Wix) e início ---------- */
+function liberar(){ok=true;$('start').innerHTML='<span>▶</span>Toque para assistir'}
+if(EXIGIR_LOGIN){
+  $('start').innerHTML='Entre no site para assistir aos vídeos.';
+  window.addEventListener('message',e=>{
+    if(!ORIGENS_PERMITIDAS.includes(e.origin))return;
+    const d=e.data||{};if(d.type==='membro'&&d.id){uid=String(d.id);token=d.token||'';pageUrl=d.pageUrl||'';if(d.v)alvo=VIDEOS.map((_,k)=>idOf(k)).indexOf(d.v);liberar()}
+  });
+  try{window.parent.postMessage({type:'pronto'},'*')}catch(e){}
+}
+$('start').onclick=()=>{if(!ok)return;$('start').remove();next()};
+</script>
+</body>
+</html>

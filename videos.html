@@ -110,12 +110,12 @@ const EXIGIR_LOGIN = true;
 
 // Contador global de views/likes: endereço da função no Netlify.
 // Vazio = contagem só neste aparelho (modo teste).
-const API = "";
+let API = "";   // preenchido sozinho com o endereço do seu site Wix (/_functions/stats)
 /* ==================================================== */
 
 const $=id=>document.getElementById(id), v=$('v'), stage=$('stage');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
-let pref=ls.get('mx_pref',{}), stats=ls.get('mx_stats',{}), liked=ls.get('mx_liked',{});
+let pref=ls.get('mx_pref',{}), stats=ls.get('mx_stats2',{}), liked=ls.get('mx_liked',{}), vistos=ls.get('mx_vistos',{});
 let prox=-1, iniciado=false, tent=0, hist=[], hp=-1, hideT, uid='anon', ok=!EXIGIR_LOGIN, viewed=false, token='', pageUrl='', alvo=-1;
 
 const idOf=i=>VIDEOS[i].id;
@@ -139,15 +139,17 @@ function sorteia(){
 /* ---------- views e likes ---------- */
 const st=i=>stats[idOf(i)]||(stats[idOf(i)]={views:0,likes:0});
 function paint(){const i=hist[hp];if(i===undefined)return;$('nv').textContent=fmtN(st(i).views);$('nl').textContent=fmtN(st(i).likes);$('like').classList.toggle('on',!!liked[idOf(i)])}
-async function envia(i,tipo){
-  ls.set('mx_stats',stats);
+function aplica(id,d,i){if(d&&d.views!==undefined){stats[id]={views:d.views,likes:d.likes};ls.set('mx_stats2',stats);if(hist[hp]===i)paint()}}
+async function envia(i,tipo){ // grava no Wix (contagem de todos); sem resposta, fica só a contagem local
+  ls.set('mx_stats2',stats);
   if(!API)return;
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video:idOf(i),tipo,uid})});
-    const d=await r.json();if(d&&d.views!==undefined){stats[idOf(i)]={views:d.views,likes:d.likes};if(hist[hp]===i)paint()}}catch(e){}
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({video:idOf(i),tipo,uid})});
+    aplica(idOf(i),await r.json(),i)}catch(e){}
 }
-async function busca(i){
+async function busca(i){ // lê do Wix os números atuais do vídeo
   if(!API)return;
-  try{const d=await (await fetch(API+'?video='+idOf(i))).json();if(d&&d.views!==undefined){stats[idOf(i)]={views:d.views,likes:d.likes};if(hist[hp]===i)paint()}}catch(e){}
+  try{const id=idOf(i);const d=await (await fetch(API+'?video='+encodeURIComponent(id))).json();
+    aplica(id,d&&d.stats&&d.stats[id],i)}catch(e){}
 }
 $('like').onclick=()=>{
   const i=hist[hp];if(i===undefined)return;const k=idOf(i);
@@ -198,7 +200,8 @@ v.addEventListener('playing',()=>{falhas=0;$('msg').style.display='none'});
 v.addEventListener('timeupdate',()=>{
   if(v.duration)$('seek').value=v.currentTime/v.duration*1000;
   $('time').textContent=fmt(v.currentTime)+' / '+fmt(v.duration);
-  if(!viewed&&v.currentTime>3){viewed=true;const i=hist[hp];st(i).views++;paint();envia(i,'view')}
+  if(!viewed&&v.currentTime>3){viewed=true;const i=hist[hp],k=idOf(i);
+    if(!vistos[k]||Date.now()-vistos[k]>864e5){vistos[k]=Date.now();ls.set('mx_vistos',vistos);st(i).views++;paint();envia(i,'view')}}
 });
 $('seek').addEventListener('input',e=>{if(v.duration)v.currentTime=e.target.value/1000*v.duration;show()});
 $('pp').onclick=toggle;
@@ -292,6 +295,7 @@ if(EXIGIR_LOGIN){
     if(d.type!=='membro'||!d.id||pronto)return;
     pronto=true;uid=String(d.id);token=d.token||'';pageUrl=d.pageUrl||'';
     let base='https://www.mathrix.com.br';try{base=new URL(pageUrl).origin}catch(_){}
+    API=base+'/_functions/stats';
     const falta=d.v&&VIDEOS.findIndex(x=>x.id===d.v)<0;       // link de vídeo que ainda não está na lista guardada
     if(falta)await carregaLista(base);else carregaLista(base);   // senão, atualiza em segundo plano
     if(d.v){const k=VIDEOS.findIndex(x=>x.id===d.v);if(k>=0)alvo=k}

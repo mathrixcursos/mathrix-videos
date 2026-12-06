@@ -6,57 +6,64 @@
 <title>Vídeos</title>
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;overscroll-behavior:none}
 #app{height:100%;display:flex;align-items:center;justify-content:center}
-#stage{position:relative;height:100%;width:min(100%,calc(100dvh*9/16));background:#000;overflow:hidden;touch-action:pan-x}
+#stage{position:relative;height:100%;width:min(100%,calc(100dvh*9/16));background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #stage:fullscreen{width:100%}
 video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
-.ov{position:absolute;left:0;right:0;transition:opacity .25s;pointer-events:none}
-.hide .ov,.hide #bar{opacity:0;pointer-events:none}
-#views{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;display:flex;align-items:center;gap:6px;font-size:14px;text-shadow:0 1px 3px #000;z-index:3}
-#like{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 140px);z-index:3;background:none;border:0;color:#fff;text-align:center;cursor:pointer;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000}
-#share{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 205px);z-index:3;background:none;border:0;color:#fff;text-align:center;cursor:pointer;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000}
-#share svg{display:block;margin:0 auto 2px;filter:drop-shadow(0 1px 3px #000)}
-#toast{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 130px);z-index:6;background:#000c;border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;word-break:break-all;user-select:text;display:none}
-#like svg{display:block;margin:0 auto 2px;fill:none;stroke:#fff;stroke-width:2;filter:drop-shadow(0 1px 3px #000)}
+#views{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;display:flex;align-items:center;gap:6px;font-size:14px;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
+/* coluna de botões na lateral direita */
+#side{position:absolute;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;max-height:calc(100% - 70px);overflow:hidden}
+#side button{background:#0000;border:0;color:#fff;width:46px;min-height:44px;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}
+#side button:active{background:#fff3}
+#side svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000)}
+#side svg .f{fill:#fff;stroke:none}
+#side svg text{fill:#fff;stroke:none;font:700 8px system-ui,sans-serif}
+#like svg{width:32px;height:32px}
 #like.on svg{fill:#ff3b5c;stroke:#ff3b5c}
-#bar{position:absolute;left:0;right:0;bottom:0;padding:30px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:linear-gradient(transparent,#000b);transition:opacity .25s}
+.sep{height:6px}
+#ctl{display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .25s}
+.hide #ctl,.hide #seekwrap{opacity:0;pointer-events:none}
+.paused .i-pause,.i-play{display:none}.paused .i-play{display:block}
+.muted .i-vol,.i-mut{display:none}.muted .i-mut{display:block}
+/* barra de progresso: fica acima da faixa inferior (selo do Netlify) */
+#seekwrap{position:absolute;left:12px;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:3;transition:opacity .25s}
 #seek{width:100%;accent-color:#fff;height:18px}
-.row{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
-.row button{background:none;border:0;color:#fff;font-size:22px;min-width:44px;height:44px;border-radius:50%;cursor:pointer}
-.row button:active{background:#fff3}
-#pp{font-size:28px}
-#time{font-size:12px;opacity:.85;text-align:center;margin-top:-2px}
-#flash{top:45%;text-align:center;font-size:64px;opacity:0}
+#time{font-size:12px;opacity:.9;text-shadow:0 1px 3px #000;margin-top:-2px}
+#flash{position:absolute;left:0;right:0;top:45%;text-align:center;font-size:64px;opacity:0;pointer-events:none}
 #flash.on{animation:f .5s}
 @keyframes f{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.3)}}
 #start{position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;z-index:5;font-size:18px;text-align:center;padding:20px}
 #start span{font-size:72px}
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:4}
+#toast{position:absolute;left:12px;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:6;background:#000c;border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;word-break:break-all;user-select:text;display:none}
 </style>
 </head>
-<body>
+<body tabindex="0">
 <div id="app">
- <div id="stage">
+ <div id="stage" class="paused">
   <video id="v" playsinline preload="auto" controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>
   <div id="views"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg><b id="nv">0</b></div>
-  <button id="like" aria-label="Curtir"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="nl">0</span></button>
-  <button id="share" aria-label="Compartilhar"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Enviar</span></button>
-  <div id="toast"></div>
-  <div class="ov" id="flash">▶</div>
-  <div id="bar">
+  <div id="flash">▶</div>
+  <div id="seekwrap">
    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Progresso">
    <div id="time">0:00 / 0:00</div>
-   <div class="row">
-    <button id="prev" title="Vídeo anterior">⏮</button>
-    <button id="back" title="Voltar 10s">⟲10</button>
-    <button id="pp" title="Pausar/Reproduzir">⏸</button>
-    <button id="fwd" title="Avançar 10s">10⟳</button>
-    <button id="next" title="Próximo vídeo">⏭</button>
-    <button id="mute" title="Som">🔊</button>
-    <button id="fs" title="Tela cheia"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div id="side">
+   <button id="like" aria-label="Curtir"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="nl">0</span></button>
+   <button id="share" aria-label="Compartilhar" title="Compartilhar"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>
+   <div id="ctl">
+    <div class="sep"></div>
+    <button id="prev" aria-label="Vídeo anterior" title="Vídeo anterior"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button id="next" aria-label="Próximo vídeo" title="Próximo vídeo"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button id="back" aria-label="Voltar 10 segundos" title="Voltar 10s"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H8"/><path d="M11 1L8 4l3 3"/><text x="12" y="15" text-anchor="middle">10</text></svg></button>
+    <button id="pp" aria-label="Pausar ou reproduzir" title="Pausar/Reproduzir"><svg viewBox="0 0 24 24"><g class="i-pause"><rect class="f" x="6" y="4" width="4" height="16" rx="1"/><rect class="f" x="14" y="4" width="4" height="16" rx="1"/></g><path class="f i-play" d="M7 4l13 8-13 8z"/></svg></button>
+    <button id="fwd" aria-label="Avançar 10 segundos" title="Avançar 10s"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-8-8h4"/><path d="M13 1l3 3-3 3"/><text x="12" y="15" text-anchor="middle">10</text></svg></button>
+    <button id="mute" aria-label="Som" title="Som"><svg viewBox="0 0 24 24"><path class="f" d="M4 9v6h4l5 4V5L8 9z"/><g class="i-vol"><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></g><path class="i-mut" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+    <button id="fs" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
    </div>
   </div>
+  <div id="toast"></div>
   <div id="msg">Não consegui carregar este vídeo.<br>Passando para o próximo…</div>
   <div id="start"><span>▶</span>Toque para assistir</div>
  </div>
@@ -150,8 +157,8 @@ function toggle(){v.paused?v.play():v.pause()}
 function show(){stage.classList.remove('hide');clearTimeout(hideT);if(!v.paused)hideT=setTimeout(()=>stage.classList.add('hide'),3000)}
 function flash(t){const f=$('flash');f.textContent=t;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 
-v.addEventListener('play',()=>{$('pp').textContent='⏸';show()});
-v.addEventListener('pause',()=>{$('pp').textContent='▶';show()});
+v.addEventListener('play',()=>{stage.classList.remove('paused');show()});
+v.addEventListener('pause',()=>{stage.classList.add('paused');show()});
 v.addEventListener('ended',()=>{aprende(hist[hp],1);next()});
 v.addEventListener('error',()=>{if(EXIGIR_LOGIN)try{window.parent.postMessage({type:'renovar'},'*')}catch(e){}$('msg').style.display='flex';setTimeout(next,1500)});
 v.addEventListener('timeupdate',()=>{
@@ -165,7 +172,7 @@ $('back').onclick=()=>{v.currentTime=Math.max(0,v.currentTime-10);show()};
 $('fwd').onclick=()=>{v.currentTime=Math.min(v.duration||0,v.currentTime+10);show()};
 $('next').onclick=next;
 $('prev').onclick=prev;
-$('mute').onclick=()=>{v.muted=!v.muted;$('mute').textContent=v.muted?'🔇':'🔊'};
+$('mute').onclick=()=>{v.muted=!v.muted;stage.classList.toggle('muted',v.muted)};
 $('fs').onclick=()=>{
   if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
   else if(stage.requestFullscreen){stage.requestFullscreen()}
@@ -174,19 +181,24 @@ $('fs').onclick=()=>{
 };
 v.addEventListener('click',()=>{if(stage.classList.contains('hide')){show()}else{toggle();flash(v.paused?'⏸':'▶')}});
 stage.addEventListener('mousemove',show);
-let y0=null;
-stage.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+let y0=null,x0=0,t0=0,trocou=0;
+function troca(f){const n=Date.now();if(n-trocou<500)return;trocou=n;f()}
+stage.addEventListener('touchstart',e=>{if(e.target.closest('#side,#seekwrap'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now()},{passive:true});
 stage.addEventListener('touchend',e=>{
-  if(y0===null)return;const d=e.changedTouches[0].clientY-y0;y0=null;
-  if(Math.abs(d)>70&&!e.target.closest('#bar,#like,#share')){d<0?next():prev()}
+  if(y0===null)return;
+  const dy=e.changedTouches[0].clientY-y0,dx=e.changedTouches[0].clientX-x0;y0=null;
+  if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)*1.2){troca(dy<0?next:prev)}
 });
+stage.addEventListener('wheel',e=>{e.preventDefault();if(Math.abs(e.deltaY)>20)troca(e.deltaY>0?next:prev)},{passive:false});
+window.addEventListener('load',()=>window.focus());
+stage.addEventListener('pointerdown',()=>window.focus());
 document.addEventListener('keydown',e=>{
   const k=e.key;
   if(k===' '||k==='k'){e.preventDefault();toggle()}
   else if(k==='ArrowRight'){v.currentTime+=10}
   else if(k==='ArrowLeft'){v.currentTime-=10}
-  else if(k==='ArrowDown'||k==='n'){next()}
-  else if(k==='ArrowUp'||k==='p'){prev()}
+  else if(k==='ArrowDown'||k==='n'){e.preventDefault();troca(next)}
+  else if(k==='ArrowUp'||k==='p'){e.preventDefault();troca(prev)}
   else if(k==='f'){$('fs').click()}
   else if(k==='m'){$('mute').click()}
   else if(k==='l'){$('like').click()}
@@ -213,7 +225,7 @@ if(EXIGIR_LOGIN){
   });
   try{window.parent.postMessage({type:'pronto'},'*')}catch(e){}
 }
-$('start').onclick=()=>{if(!ok)return;$('start').remove();next()};
+$('start').onclick=()=>{if(!ok)return;$('start').remove();window.focus();next()};
 </script>
 </body>
 </html>

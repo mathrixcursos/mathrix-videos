@@ -37,19 +37,65 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 #start{position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;z-index:5;font-size:18px;text-align:center;padding:20px}
 #start span{font-size:72px}
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:4}
+#toast{position:absolute;left:12px;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:6;background:#000c;border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;word-break:break-all;user-select:text;display:none}
+
+/* ===== modo computador: grade de 6 miniplays + visualizador flutuante ===== */
+body.desk #app{display:none}
+body.desk #app.modal{display:flex;position:fixed;inset:0;z-index:50;background:#000d;padding:14px 0}
+body.desk #app.modal #stage{border-radius:18px;box-shadow:0 12px 70px #000}
+#fechar{display:none}
+body.desk #app.modal #fechar{display:flex;align-items:center;justify-content:center;position:absolute;top:16px;right:24px;z-index:60;width:44px;height:44px;border-radius:50%;background:#fff2;border:0;color:#fff;font-size:22px;cursor:pointer}
+body.desk #app.modal #fechar:hover{background:#fff4}
+#home{display:none;height:100%;overflow:auto;padding:20px 28px 28px}
+body.desk #home{display:flex;flex-direction:column}
+#grade{margin:auto 0}
+#homeMsg{margin:auto 0}
+#home header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:16px}
+#home header svg{height:54px;width:auto}
+#outros{background:#7C3AED;color:#fff;border:0;border-radius:24px;padding:11px 20px;font-size:15px;font-weight:600;cursor:pointer}
+#outros:hover{background:#8b50f2}
+#homeMsg{text-align:center;padding:80px 20px;font-size:18px;opacity:.9}
+#grade{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+@media(max-width:1099px){#grade{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;aspect-ratio:9/15;border-radius:14px;overflow:hidden;background:#15151c;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-4px);border-color:#FFB300}
+.card video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.card .play{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#0008;display:flex;align-items:center;justify-content:center;transition:opacity .15s;pointer-events:none}
+.card:hover .play{opacity:0}
+.card .info{position:absolute;left:0;right:0;bottom:0;padding:30px 10px 10px;background:linear-gradient(transparent,#000d);font-size:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:6px;pointer-events:none}
+.card .cat{background:#7C3AED;border-radius:20px;padding:2px 9px;font-weight:600;white-space:nowrap}
+.card .n{display:flex;gap:9px;align-items:center}
+.card .n span{display:flex;gap:3px;align-items:center}
+
+/* ===== painel de compartilhar: só ícones ===== */
 #sheet{position:absolute;inset:0;z-index:7;background:#0009;display:none;align-items:flex-end}
 #sheet.on{display:flex}
-#sheet .box{width:100%;background:#1c1c1e;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:10px}
-#sheet b{font-size:16px;text-align:center}
-#sheet input{width:100%;background:#000;color:#fff;border:1px solid #444;border-radius:10px;padding:10px;font-size:13px}
-#sheet a,#sheet button{display:block;text-align:center;text-decoration:none;color:#fff;background:#333;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:600;cursor:pointer}
-#sheet a.wa{background:#25a244}
-#sheet a.tg{background:#2a8fd0}
-#sheet small{text-align:center;opacity:.7;font-size:12px}
-#toast{position:absolute;left:12px;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:6;background:#000c;border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;word-break:break-all;user-select:text;display:none}
+#sheet .box{position:relative;width:100%;background:#1c1c1e;border-radius:18px 18px 0 0;padding:30px 10px calc(env(safe-area-inset-bottom,0px) + 22px)}
+#cl{position:absolute;top:4px;right:8px;width:34px;height:34px;background:none;border:0;color:#fffa;font-size:20px;cursor:pointer}
+.icones{display:flex;justify-content:center;align-items:center;gap:8px}
+.ic{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
+.ic svg{width:24px;height:24px}
+.ic:active{opacity:.75}
+.sepv{width:1px;height:30px;background:#fff3;margin:0 2px}
+#lnk{position:absolute;left:-9999px;opacity:0}
+/* ===== marca d'água do player e animação final ===== */
+#marca{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:30px;height:auto;opacity:.5;z-index:2;pointer-events:none}
+body.semmarca #marca{display:none}
+#fim{position:absolute;inset:0;z-index:5;background:#000;display:none;align-items:center;justify-content:center;pointer-events:none}
+#fim.on{display:flex;animation:fimIn .3s both}
+#fim svg{width:48%;height:auto;overflow:visible}
+#fim .gx,#fim .gs{transform-box:fill-box;transform-origin:center}
+#fim.on .gx{animation:fimX .7s .2s cubic-bezier(.2,.9,.3,1.25) both}
+#fim.on .gs{animation:fimS .7s .65s cubic-bezier(.2,.9,.3,1) both}
+#fim.on svg{animation:fimP .5s 1.35s ease-in-out both}
+@keyframes fimIn{from{opacity:0}to{opacity:1}}
+@keyframes fimX{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+@keyframes fimS{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fimP{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
 </style>
 </head>
 <body tabindex="0">
+<div id="home"><header><svg viewBox="55 62 760 225" xmlns="http://www.w3.org/2000/svg" aria-label="FLIX"><g fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"><path d="M100 245V105H195M100 175H175"/><path d="M285 105V245H380"/><path d="M450 105V245"/></g><g fill="none" stroke="#7C3AED" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"><path d="M100 245V105H195M100 175H175"/><path d="M285 105V245H380"/><path d="M450 105V245"/></g><path d="M514 115V235L591 175Z" fill="#FFB300" stroke="#FFB300" stroke-width="16" stroke-linejoin="round"/><path d="M635 105L755 245M755 105L635 245" fill="none" stroke="#FFB300" stroke-width="30" stroke-linecap="round"/></svg><button id="outros">Outros vídeos</button></header><div id="homeMsg">Conectando ao site…</div><div id="grade"></div></div>
 <div id="app">
  <div id="stage" class="paused">
   <video id="v" playsinline preload="auto" controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>
@@ -73,19 +119,27 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
     <button id="fs" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
    </div>
   </div>
+  <svg id="marca" viewBox="223.5 206.45 634.88 611.1" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M223.5 206.45 L447.5 512 L223.5 817.55Z"/><path fill="#fff" d="M284.04 206.45 L410.39 206.45 L571.21 425.82 L732.03 206.45 L858.38 206.45 L634.39 512 L858.38 817.55 L732.03 817.55 L571.21 598.18 L410.39 817.55 L284.04 817.55 L508.03 512Z"/></svg>
+  <div id="fim"><svg viewBox="223.5 206.45 634.88 611.1" xmlns="http://www.w3.org/2000/svg"><g class="gx"><path fill="#7447E8" d="M284.04 206.45 L410.39 206.45 L571.21 425.82 L732.03 206.45 L858.38 206.45 L634.39 512 L858.38 817.55 L732.03 817.55 L571.21 598.18 L410.39 817.55 L284.04 817.55 L508.03 512Z"/></g><g class="gs"><path fill="#FFFFFF" d="M223.5 206.45 L284.04 206.45 L508.03 512 L284.04 817.55 L223.5 817.55 L447.5 512Z"/><path fill="#7447E8" d="M223.5 206.45 L447.5 512 L223.5 817.55Z"/></g></svg></div>
   <div id="toast"></div>
   <div id="sheet"><div class="box">
-   <b>Compartilhar vídeo</b>
-   <a id="wa" class="wa" target="_blank" rel="noopener">WhatsApp</a>
-   <a id="tg" class="tg" target="_blank" rel="noopener">Telegram</a>
+   <button id="cl" aria-label="Fechar">✕</button>
+   <div class="icones">
+    <a id="wa" class="ic" style="background:#25D366" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3a9 9 0 00-7.7 13.6L3 21l4.5-1.2A9 9 0 1012 3z"/><path fill="#25D366" d="M9.3 7.9c.2-.4.5-.4.8-.3l.8 1.4c.1.3 0 .5-.2.7l-.4.5c.5 1 1.4 1.9 2.4 2.4l.5-.4c.2-.2.5-.3.7-.1l1.4.8c.3.2.3.5.1.8-.5 1-1.5 1.4-2.6 1-2.2-.9-3.9-2.6-4.8-4.8-.4-1 0-2 .6-2.5z"/></svg></a>
+    <a id="tg" class="ic" style="background:#229ED9" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.6 4.3L3.4 11c-.8.3-.8 1.4 0 1.6l4.3 1.4 1.7 5.2c.2.6 1 .8 1.4.3l2.4-2.4 4.3 3.2c.6.4 1.3.1 1.5-.6L21.9 5.4c.2-.8-.5-1.4-1.3-1.1zM9.9 13.6l7.2-5.4-5.3 6.6-.3 2.7z"/></svg></a>
+    <a id="fb" class="ic" style="background:#1877F2" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.4 1.5-1.4h1.6V4.5c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.2H8v3h2.5V21z"/></svg></a>
+    <a id="tw" class="ic" style="background:#000;box-shadow:inset 0 0 0 1.5px #555" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" fill="#fff"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.8-6.3L5.4 21H2.3l7.2-8.2L2 3h6.4l4.4 5.8zM16.7 19.2h1.7L7.3 4.7H5.5z"/></svg></a>
+    <a id="em" class="ic" style="background:#6b7280" target="_blank" rel="noopener" aria-label="E-mail" title="E-mail"><svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7" fill="none" stroke="#6b7280" stroke-width="1.8"/></svg></a>
+    <button id="cp" class="ic" style="background:#3a3a3c" aria-label="Copiar link" title="Copiar link"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></button>
+    <span class="sepv"></span>
+    <button id="bx" class="ic" style="background:#7C3AED" aria-label="Baixar vídeo" title="Baixar vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button>
+   </div>
    <input id="lnk" readonly aria-label="Link do vídeo">
-   <button id="cp">Copiar link</button>
-   <small>Quem receber precisará entrar no site para assistir.</small>
-   <button id="cl">Fechar</button>
   </div></div>
   <div id="msg">Não consegui carregar este vídeo.<br>Passando para o próximo…</div>
   <div id="start"><span>▶</span>Toque para assistir</div>
  </div>
+<button id="fechar" aria-label="Fechar">✕</button>
 </div>
 
 <script>
@@ -102,6 +156,7 @@ let VIDEOS = [
 // Categorias que você define (código → nome, só para sua organização)
 const CATEGORIAS = { math:"Matemática", happy:"Humor" };
 
+const MARCA_NO_PLAYER = true;   // marca d'água (seta + X) sobre o vídeo; coloque false quando os arquivos já tiverem a marca gravada
 const EXPLORAR = 0.25;      // 25% das vezes sorteia qualquer vídeo (variedade)
 const PESO_MIN = 0.5, PESO_MAX = 5;   // limites da preferência por categoria
 
@@ -114,6 +169,9 @@ let API = "";   // preenchido sozinho com o endereço do seu site Wix (/_functio
 /* ==================================================== */
 
 const $=id=>document.getElementById(id), v=$('v'), stage=$('stage');
+const DESKTOP=matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches;
+if(DESKTOP)document.body.classList.add('desk');
+if(!MARCA_NO_PLAYER)document.body.classList.add('semmarca');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
 let pref=ls.get('mx_pref',{}), stats=ls.get('mx_stats2',{}), liked=ls.get('mx_liked',{}), vistos=ls.get('mx_vistos',{});
 let prox=-1, iniciado=false, tent=0, hist=[], hp=-1, hideT, uid='anon', ok=!EXIGIR_LOGIN, viewed=false, token='', pageUrl='', alvo=-1;
@@ -126,14 +184,28 @@ const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(
 /* ---------- algoritmo de preferência ---------- */
 const peso=i=>Math.min(PESO_MAX,Math.max(PESO_MIN,1+(pref[catOf(i)]||0)));
 function aprende(i,delta){const c=catOf(i);pref[c]=Math.max(-3,Math.min(6,(pref[c]||0)+delta));ls.set('mx_pref',pref)}
-function sorteia(){
-  const n=VIDEOS.length; if(n===1)return 0;
-  const recentes=hist.slice(-Math.min(2,n-1));
-  const pool=[...Array(n).keys()].filter(i=>!recentes.includes(i));
-  if(Math.random()<EXPLORAR)return pool[Math.floor(Math.random()*pool.length)];
-  let t=pool.reduce((s,i)=>s+peso(i),0), r=Math.random()*t;
-  for(const i of pool){r-=peso(i);if(r<=0)return i}
-  return pool[pool.length-1];
+let ciclo=ls.get('mx_ciclo',[]);   // vídeos já exibidos neste ciclo (guardado no aparelho, vale entre visitas)
+const salvaCiclo=()=>ls.set('mx_ciclo',ciclo.slice(-400));
+function marca(i){const k=idOf(i);if(!ciclo.includes(k)){ciclo.push(k);salvaCiclo()}}
+function escolhe(pool,qtd){ // sorteio pela preferência da pessoa, sem repetir dentro do mesmo sorteio
+  const out=[],p=[...pool];
+  while(out.length<qtd&&p.length){
+    let t=p.reduce((s,i)=>s+peso(i),0),r=Math.random()*t,k=p.length-1;
+    for(let n=0;n<p.length;n++){r-=peso(p[n]);if(r<=0){k=n;break}}
+    out.push(p.splice(k,1)[0]);
+  }
+  return out;
+}
+function sorteia(){ // só sorteia entre os que ainda não passaram neste ciclo; ao esgotar, recomeça sem repetir os últimos
+  const n=VIDEOS.length;if(n<=1)return 0;
+  const atual=hist[hp],todos=[...VIDEOS.keys()].filter(i=>i!==atual);
+  let livres=todos.filter(i=>!ciclo.includes(idOf(i)));
+  if(!livres.length){
+    ciclo=ciclo.slice(-Math.min(8,Math.floor(n/3)));salvaCiclo();
+    livres=todos.filter(i=>!ciclo.includes(idOf(i)));if(!livres.length)livres=todos;
+  }
+  if(Math.random()<EXPLORAR)return livres[Math.floor(Math.random()*livres.length)];
+  return escolhe(livres,1)[0];
 }
 
 /* ---------- views e likes ---------- */
@@ -172,6 +244,7 @@ function skipCheck(){ // pulou cedo = não gostou dessa categoria
   const i=hist[hp];if(i!==undefined&&v.duration&&v.currentTime/v.duration<0.25&&!v.ended)aprende(i,-1);
 }
 function load(i){
+  fimStop();marca(i);
   viewed=false;tent=0;v.src=VIDEOS[i].src;$('msg').style.display='none';
   paint();busca(i);v.play().catch(()=>{});
 }
@@ -181,7 +254,13 @@ function flash(t){const f=$('flash');f.textContent=t;f.classList.remove('on');vo
 
 v.addEventListener('play',()=>{stage.classList.remove('paused');show()});
 v.addEventListener('pause',()=>{stage.classList.add('paused');show()});
-v.addEventListener('ended',()=>{aprende(hist[hp],1);next()});
+let fimT=0;
+function fimStop(){clearTimeout(fimT);$('fim').classList.remove('on')}
+function fimStart(depois){ // 2 segundos com o símbolo, quando a pessoa assiste o vídeo até o fim
+  const f=$('fim');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  clearTimeout(fimT);fimT=setTimeout(depois,2000);
+}
+v.addEventListener('ended',()=>{aprende(hist[hp],1);fimStart(next)});
 let falhas=0;
 v.addEventListener('error',()=>{
   const atual=v.currentSrc||'';
@@ -231,6 +310,8 @@ window.addEventListener('load',()=>window.focus());
 stage.addEventListener('pointerdown',()=>window.focus());
 document.addEventListener('keydown',e=>{
   const k=e.key;
+  if(k==='Escape'&&DESKTOP&&$('app').classList.contains('modal')){fecha();return}
+  if(DESKTOP&&!$('app').classList.contains('modal'))return;
   if(k===' '||k==='k'){e.preventDefault();toggle()}
   else if(k==='ArrowRight'){v.currentTime+=10}
   else if(k==='ArrowLeft'){v.currentTime-=10}
@@ -250,24 +331,104 @@ function copiar(){
   if(!ok&&navigator.clipboard)navigator.clipboard.writeText(el.value).then(()=>aviso('Link copiado!'),()=>{});
   aviso(ok?'Link copiado!':'Segure sobre o link e toque em Copiar',3000);
 }
+function linkAtual(){const i=hist[hp];if(i===undefined)return '';const base=pageUrl||location.href.split('?')[0].split('#')[0];return base+(base.includes('?')?'&':'?')+'v='+idOf(i)}
 $('share').onclick=async()=>{
-  const i=hist[hp];if(i===undefined)return;
-  const base=pageUrl||location.href.split('?')[0].split('#')[0];
-  const link=base+(base.includes('?')?'&':'?')+'v='+idOf(i);
+  const link=linkAtual();if(!link)return;
   const texto='Assista este vídeo no Mathrix Flix: ';
   try{await navigator.share({title:'Mathrix Flix',text:texto,url:link});return}catch(e){if(e&&e.name==='AbortError')return}
+  const u=encodeURIComponent(link),t=encodeURIComponent(texto);
   $('lnk').value=link;
-  $('wa').href='https://wa.me/?text='+encodeURIComponent(texto+link);
-  $('tg').href='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(texto);
+  $('wa').href='https://wa.me/?text='+t+u;
+  $('tg').href='https://t.me/share/url?url='+u+'&text='+t;
+  $('fb').href='https://www.facebook.com/sharer/sharer.php?u='+u;
+  $('tw').href='https://twitter.com/intent/tweet?text='+t+'&url='+u;
+  $('em').href='mailto:?subject='+encodeURIComponent('Vídeo do Mathrix Flix')+'&body='+t+u;
   $('sheet').classList.add('on');
 };
+async function baixar(){ // baixa o arquivo do vídeo (com a marca d'água gravada nele)
+  const i=hist[hp];if(i===undefined)return;
+  const u=VIDEOS[i].src,nome=idOf(i)+'.mp4';
+  aviso('Preparando o download…',20000);
+  try{
+    const r=await fetch(u,{mode:'cors'});if(!r.ok)throw new Error('http');
+    const b=await r.blob(),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download=nome;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    aviso('Download iniciado',2500);
+  }catch(e){window.open(u,'_blank');aviso('Abrindo o vídeo. Use "Salvar vídeo como…"',5000)}
+}
 $('cp').onclick=copiar;
+$('bx').onclick=baixar;
 $('cl').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')});
 
+/* ---------- modo computador: 6 miniplays + visualizador flutuante ---------- */
+const ICO_OLHO='<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg>';
+const ICO_CORACAO='<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+let ultimaGrade=[];
+function sorteia6(){ // 6 vídeos diferentes: prefere os inéditos e não repete os da grade anterior
+  const todos=[...VIDEOS.keys()];
+  let out=escolhe(todos.filter(i=>!ciclo.includes(idOf(i))&&!ultimaGrade.includes(idOf(i))),6);
+  if(out.length<6){
+    const resto=todos.filter(i=>!out.includes(i));
+    out=out.concat(escolhe(resto.filter(i=>!ultimaGrade.includes(idOf(i))),6-out.length));
+    if(out.length<6)out=out.concat(escolhe(resto.filter(i=>!out.includes(i)),6-out.length));
+  }
+  ultimaGrade=out.map(idOf);
+  return out;
+}
+function mostraHome(){
+  $('homeMsg').style.display='none';
+  const g=$('grade');g.innerHTML='';
+  const ids=sorteia6();
+  ids.forEach(i=>{
+    const c=document.createElement('div');c.className='card';
+    const mini=document.createElement('video');
+    mini.muted=true;mini.loop=true;mini.playsInline=true;mini.preload='metadata';
+    const base=VIDEOS[i].src;
+    mini.src=base.replace('/720p/','/360p/')+'#t=0.3';           // versão leve para a miniatura
+    mini.onerror=()=>{if(mini.src.includes('/360p/'))mini.src=base+'#t=0.3'};
+    const nome=(typeof CATEGORIAS!=='undefined'&&CATEGORIAS[catOf(i)])||(catOf(i)==='geral'?'Geral':catOf(i));
+    c.append(mini);
+    c.insertAdjacentHTML('beforeend','<div class="play"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>'+
+      '<div class="info"><span class="cat"></span><span class="n"><span class="nv">'+ICO_OLHO+'<b>–</b></span><span class="nl">'+ICO_CORACAO+'<b>–</b></span></span></div>');
+    c.querySelector('.cat').textContent=nome;
+    c.onmouseenter=()=>{mini.play().catch(()=>{})};
+    c.onmouseleave=()=>{mini.pause();try{mini.currentTime=0.3}catch(e){}};
+    c.onclick=()=>abre(i);
+    c.dataset.id=idOf(i);
+    g.append(c);
+  });
+  if(API)fetch(API+'?video='+ids.map(idOf).join(',')).then(r=>r.json()).then(d=>{ // números de todos
+    g.querySelectorAll('.card').forEach(c=>{const x=d&&d.stats&&d.stats[c.dataset.id];
+      if(x){c.querySelector('.nv b').textContent=fmtN(x.views);c.querySelector('.nl b').textContent=fmtN(x.likes)}})
+  }).catch(()=>{});
+}
+function abre(i){ // abre o visualizador vertical flutuante no vídeo escolhido
+  iniciado=true;alvo=-1;prox=-1;
+  $('app').classList.add('modal');
+  hist.push(i);hp=hist.length-1;
+  load(hist[hp]);window.focus();
+}
+function fecha(){
+  fimStop();
+  $('app').classList.remove('modal');
+  v.pause();
+  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  mostraHome();
+}
+$('fechar').onclick=fecha;
+$('outros').onclick=mostraHome;
+$('app').addEventListener('click',e=>{if(DESKTOP&&e.target.id==='app')fecha()});
+
 /* ---------- comunicação com o Wix ---------- */
 let pronto=false,tentativas=0;
-function liberar(){ok=true;$('start').innerHTML='<span>▶</span>Toque para assistir'}
+function status(t){$('start').innerHTML=t;$('homeMsg').innerHTML=t}
+function liberar(){
+  ok=true;
+  if(DESKTOP){$('start').remove();mostraHome();if(alvo>=0)abre(alvo)}   // no computador: grade de 6 miniplays
+  else $('start').innerHTML='<span>▶</span>Toque para assistir';          // no celular: abre direto o visualizador
+}
 function origemOk(e){
   if(e.source===window.parent)return true;
   try{return /(^|\.)(mathrix\.com\.br|wix\.com|wixsite\.com|filesusr\.com)$/.test(new URL(e.origin).hostname)}catch(_){return false}
@@ -283,12 +444,13 @@ async function carregaLista(base){ // lista automática: todos os vídeos da pas
     const l=(d&&Array.isArray(d.videos)?d.videos:[]).filter(x=>x&&x.id&&x.src);
     if(!l.length)return;
     ls.set('mx_lista',l);
-    if(!iniciado){VIDEOS=l}                                   // ainda não começou: usa a lista nova
+    const antes=VIDEOS.map(x=>x.id).join();
+    if(!iniciado){VIDEOS=l;if(DESKTOP&&ok&&antes!==VIDEOS.map(x=>x.id).join())mostraHome()}   // ainda não começou: usa a lista nova
     else{l.forEach(x=>{if(!VIDEOS.some(y=>y.id===x.id))VIDEOS.push(x)})}  // já começou: só acrescenta os novos
   }catch(e){}
 }
 if(EXIGIR_LOGIN){
-  $('start').innerHTML='Conectando ao site…';
+  status('Conectando ao site…');
   window.addEventListener('message',async e=>{
     if(!origemOk(e))return;
     const d=e.data||{};
@@ -304,12 +466,13 @@ if(EXIGIR_LOGIN){
   const ping=()=>{ // pede a liberação ao Wix até ele responder
     if(pronto)return;tentativas++;
     try{window.parent.postMessage({type:'pronto'},'*')}catch(e){}
-    if(tentativas===8)$('start').innerHTML='Entre no site para assistir aos vídeos.<br><small>Se já estiver logado, atualize a página (Ctrl+F5).</small>';
+    if(tentativas===8)status('Entre no site para assistir aos vídeos.<br><small>Se já estiver logado, atualize a página (Ctrl+F5).</small>');
     if(tentativas<60)setTimeout(ping,tentativas<4?300:1500);
   };
   ping();
 }
 $('start').onclick=()=>{if(!ok)return;iniciado=true;$('start').remove();window.focus();next()};
+if(!EXIGIR_LOGIN)liberar();
 </script>
 </body>
 </html>
